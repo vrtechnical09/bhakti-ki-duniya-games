@@ -21,7 +21,21 @@ function start(n){pool=[...base,...custom];round=n==="daily"?pool.slice().sort((
 function render(){locked=false;const q=round[idx];$("count").textContent=`प्रश्न ${idx+1} / ${round.length}`;$("bar").style.width=`${idx/round.length*100}%`;$("score").textContent=`${points} अंक`;$("question").textContent=q.q;$("feedback").classList.add("hidden");$("next").classList.add("hidden");$("options").innerHTML="";q.a.forEach((v,i)=>{const b=document.createElement("button");b.className="option";const l=document.createElement("span");l.className="letter";l.textContent="ABCD"[i];const t=document.createElement("span");t.textContent=v;b.append(l,t);b.onclick=()=>answer(i);$("options").append(b)})}
 function answer(i){if(locked)return;locked=true;const q=round[idx];if(i===q.c)points+=10;[...$("options").children].forEach((b,j)=>{b.disabled=true;if(j===q.c)b.classList.add("correct");else if(j===i)b.classList.add("wrong")});$("score").textContent=`${points} अंक`;$("feedback").innerHTML=`<b style="color:${i===q.c?'#8de0ac':'#f0b58a'}">${i===q.c?'शाबाश! सही उत्तर 🙏':'कोई बात नहीं! सही उत्तर जानिए।'}</b><br>सही जवाब: <b>${q.a[q.c]}</b><br>${q.e}`;$("feedback").classList.remove("hidden");$("next").textContent=idx===round.length-1?"परिणाम देखें":"अगला प्रश्न →";$("next").classList.remove("hidden")}
 function finish(){show("result");$("bar").style.width="100%";const max=round.length*10;$("finalScore").textContent=`${points}/${max}`;$("rank").textContent=points===max?"भक्ति ज्ञान चैंपियन 🏆":points>=max*.7?"रामायण ज्ञानी 🌟":points>=max*.4?"रामायण साधक 🙏":"भक्ति ज्ञान यात्री 🌱";$("summary").textContent=`आपने ${round.length} में से ${points/10} प्रश्नों के सही उत्तर दिए। श्रीराम का आशीर्वाद बना रहे।`}
-$("startAll").onclick=()=>start("all");$("startDaily").onclick=()=>start("daily");$("openRules").onclick=()=>{$("rules").hidden=!$("rules").hidden};$("next").onclick=()=>{if(idx<round.length-1){idx++;render()}else finish()};$("quit").onclick=()=>show("home");$("again").onclick=()=>start("all");$("homeBtn").onclick=()=>show("home");$("share").onclick=()=>{const m=`मैंने Bhakti Ki Duniya Games का रामायण ज्ञान चैलेंज खेला और ${points}/${round.length*10} अंक प्राप्त किए! 🙏 जय श्री राम`;window.open("https://wa.me/?text="+encodeURIComponent(m),"_blank","noopener")};
+$("startAll").onclick=()=>start("all");$("startDaily").onclick=()=>start("daily");$("openRules").onclick=()=>{$("rules").hidden=!$("rules").hidden};$("next").onclick=()=>{if(idx<round.length-1){idx++;render()}else finish()};$("quit").onclick=()=>show("home");$("again").onclick=()=>start("all");$("homeBtn").onclick=()=>show("home");$("share").textContent="रिजल्ट और गेम शेयर करें";
+$("share").onclick=()=>{
+const m=`मैंने Bhakti Ki Duniya Games का रामायण ज्ञान चैलेंज खेला और ${points}/${round.length*10} अंक प्राप्त किए! 🙏
+
+🏆 जय श्री राम!
+
+🎮 गेम खेलें:
+https://vrtechnical09.github.io/bhakti-ki-duniya-games/
+
+📺 हमारा YouTube चैनल:
+https://www.youtube.com/@bhaktikiiduniya
+
+भक्ति भी, भावनाएँ भी ❤️`;
+window.open("https://wa.me/?text="+encodeURIComponent(m),"_blank","noopener");
+};
 $("adminToggle").onclick=()=>{$("adminBody").classList.toggle("hidden");$("adminToggle").textContent=$("adminBody").classList.contains("hidden")?"खोलें":"बंद करें";renderCustom()};
 function renderCustom(){$("customList").innerHTML=custom.length?`<p class="small" style="color:var(--gold2)">आपके जोड़े गए प्रश्न (${custom.length})</p>`:"";custom.forEach((q,i)=>{const d=document.createElement("div");d.className="adminItem";d.textContent=(i+1)+". "+q.q;$("customList").append(d)})}
 $("addQ").onclick=()=>{const q=$("newQ").value.trim(),a=[0,1,2,3].map(i=>$("a"+i).value.trim()),c=+$("correct").value,e=$("explain").value.trim();if(!q||a.some(x=>!x)||!e){$("adminMsg").textContent="कृपया प्रश्न, चारों विकल्प और व्याख्या भरें।";return}custom.push({q,a,c,e});localStorage.setItem("bkd_custom_questions",JSON.stringify(custom));["newQ","a0","a1","a2","a3","explain"].forEach(id=>$(id).value="");$("adminMsg").textContent="प्रश्न इस ब्राउज़र में सेव हो गया।";renderCustom()};
