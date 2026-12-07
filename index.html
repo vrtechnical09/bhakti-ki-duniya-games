@@ -55,6 +55,16 @@ fbDB.collection("questions").onSnapshot(snapshot => {
 const $=id=>document.getElementById(id);
 
 const ADMIN_UID = "UhLHPl46DPbDEJszD55ek2XwDMb2";
+const playerCard = document.createElement("section");
+playerCard.className = "card";
+playerCard.innerHTML = `
+  <b style="color:var(--gold2)">👤 खिलाड़ी पहचान</b>
+  <p id="playerStatus" class="muted small">
+    खिलाड़ी ID बनाई जा रही है...
+  </p>
+`;
+$("home").after(playerCard);
+
 
 $("adminBody").insertAdjacentHTML("afterbegin", `
   <div class="card" style="margin-bottom:15px">
@@ -86,23 +96,39 @@ $("adminBody").insertAdjacentHTML("afterbegin", `
 `);
 
 
-fbAuth.onAuthStateChanged(user => {
-  const isAdmin = user && user.uid === ADMIN_UID;
+fbAuth.onAuthStateChanged(async user => {
+
+  if (!user) {
+    try {
+      await fbAuth.signInAnonymously();
+    } catch (error) {
+      $("playerStatus").textContent =
+        "Login Error: " + error.message;
+    }
+    return;
+  }
+
+  const isAdmin = user.uid === ADMIN_UID;
+
+  $("playerStatus").textContent = user.isAnonymous
+    ? "आपकी Game ID: " + user.uid.slice(0, 8).toUpperCase()
+    : isAdmin
+      ? "Admin Account सक्रिय है।"
+      : "खिलाड़ी अकाउंट सक्रिय है।";
 
   $("fbLoginBox").style.display = isAdmin ? "none" : "block";
   $("fbAdminBox").style.display = isAdmin ? "block" : "none";
 
   $("fbOnlineStatus").textContent = isAdmin
     ? "आप Admin के रूप में लॉगिन हैं।"
-    : user
-      ? "यह अकाउंट Admin नहीं है।"
-      : "कृपया Admin Login करें।";
+    : "कृपया Admin Login करें।";
 
   if (isAdmin) {
     renderOnlineQuestions();
   } else {
     $("fbOnlineControls").innerHTML = "";
   }
+
 });
 
 
