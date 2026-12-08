@@ -37,6 +37,7 @@ let pool=[...base],round=[],idx=0,points=0,locked=false;
 
 let currentPlayerId = null;
 
+let pendingBestScore = null;
 function getBestScore() {
   if (!currentPlayerId) return 0;
 
@@ -52,7 +53,13 @@ function updateBestScoreDisplay() {
 }
 
 function saveBestScore(score) {
-  if (!currentPlayerId) return;
+  if (!currentPlayerId) {
+    pendingBestScore = Math.max(
+      pendingBestScore || 0,
+      score
+    );
+    return;
+  }
 
   const oldBest = getBestScore();
 
@@ -148,6 +155,11 @@ if (isAdmin) {
     "Admin खाते के लिए खिलाड़ी स्कोर लागू नहीं है।";
 } else {
   updateBestScoreDisplay();
+
+  if (pendingBestScore !== null) {
+    saveBestScore(pendingBestScore);
+    pendingBestScore = null;
+  }
 }
   $("playerStatus").textContent = user.isAnonymous
     ? "आपकी Game ID: " + user.uid.slice(0, 8).toUpperCase()
